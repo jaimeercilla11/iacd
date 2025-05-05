@@ -1,0 +1,48 @@
+% Tamaño del tablero
+tamano(5).
+
+% Movimiento en el tablero
+mover((I, J), norte, (I2, J)) :- I > 0, I2 is I - 1.
+mover((I, J), sur, (I2, J)) :- tamano(N), I < N - 1, I2 is I + 1.
+mover((I, J), este, (I, J2)) :- tamano(N), J < N - 1, J2 is J + 1.
+mover((I, J), oeste, (I, J2)) :- J > 0, J2 is J - 1.
+
+% Verifica que una posición está dentro del tablero
+dentro_tablero((I, J)) :-
+    tamano(N),
+    I >= 0, I < N,
+    J >= 0, J < N.
+
+% ACCIONES POSIBLES
+
+% Caminar
+accion(estado(M, C, on-floor, no, P), caminar(D), estado(M2, C, on-floor, no, P)) :-
+    mover(M, D, M2),
+    M2 \= C.
+
+% Empujar (solo si el mono está junto a la caja y la empuja correctamente)
+accion(estado(M, C, on-floor, no, P), empujar(D), estado(C, C2, on-floor, no, P)) :-
+    mover(M, D, C),
+    mover(C, D, C2),
+    dentro_tablero(C2).
+
+% Subirse a la caja
+accion(estado(M, M, on-floor, no, P), subir, estado(M, M, on-box, no, P)).
+
+% Agarrar el plátano
+accion(estado(P, P, on-box, no, P), agarrar, estado(P, P, on-box, yes, P)).
+
+% Estado final
+estado_final(estado(_, _, _, yes, _)).
+
+% PLANIFICACIÓN
+resolver(Estado, _, []) :-
+    estado_final(Estado).
+
+resolver(Estado, Visitados, [Accion|Resto]) :-
+    accion(Estado, Accion, NuevoEstado),
+    \+ member(NuevoEstado, Visitados),
+    resolver(NuevoEstado, [NuevoEstado|Visitados], Resto).
+
+plan_inicial(Estado, Plan) :-
+    resolver(Estado, [Estado], Plan).

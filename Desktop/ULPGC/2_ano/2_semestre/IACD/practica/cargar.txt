@@ -1,0 +1,7 @@
+ (load "C:/Users/ercil/Desktop/ULPGC/2_ano/2_semestre/IACD/practica/ejercicios/p4/expertSystemForCPDHandlingUncertainty.clp")
+
+
+(assert (sintoma (nombre CPU_Alta) (presente si)))
+(assert (sintoma (nombre RAM_Error) (presente si)))
+(assert (sintoma (nombre Temp_Alta) (presente si)))
+(assert (sintoma (nombre Reinicio) (presente si)))
